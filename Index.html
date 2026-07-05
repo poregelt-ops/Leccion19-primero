@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lección 19 – Estrategias para la Resolución de Conflictos | Escolaris</title>
+<style>
+  :root {
+    --naranja: #db6015;
+    --amarillo: #f7be00;
+    --azul-oscuro: #244b5a;
+    --rojo: #993921;
+    --azul-claro: #f0f8ff;
+    --blanco: #ffffff;
+    --verde-ok: #2d8a4e;
+    --rojo-err: #c0392b;
+    --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--azul-oscuro);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  #book {
+    position: relative;
+    width: 100%;
+    max-width: 860px;
+    height: 100vh;
+    max-height: 600px;
+    background: var(--blanco);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  /* ---- SLIDES ---- */
+  .slide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .slide.active { display: flex; flex-direction: column; }
+
+  /* scrollbar */
+  .slide::-webkit-scrollbar { width: 5px; }
+  .slide::-webkit-scrollbar-track { background: transparent; }
+  .slide::-webkit-scrollbar-thumb { background: var(--naranja); border-radius: 4px; }
+
+  /* ---- NAV ARROWS ---- */
+  .nav-arrow {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 52px;
+    height: 52px;
+    background: var(--naranja);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    transition: background 0.2s, transform 0.15s;
+  }
+  .nav-arrow:hover { background: var(--rojo); transform: translateY(-50%) scale(1.12); }
+  .nav-arrow:active { transform: translateY(-50%) scale(0.96); }
+  #nav-prev { left: 10px; }
+  #nav-next { right: 10px; }
+  .nav-arrow svg { width: 26px; height: 26px; fill: white; }
+  .nav-arrow.hidden { opacity: 0; pointer-events: none; }
+
+  /* ---- SLIDE COUNTER ---- */
+  #slide-counter {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(36,75,90,0.75);
+    color: white;
+    font-size: 12px;
+    padding: 3px 12px;
+    border-radius: 20px;
+    z-index: 9999;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---- HEADER BAND ---- */
+  .header-band {
+    background: linear-gradient(135deg, var(--azul-oscuro) 0%, #2d6278 100%);
+    color: white;
+    padding: 14px 70px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .header-band .lesson-tag {
+    background: var(--amarillo);
+    color: var(--azul-oscuro);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .header-band h2 {
+    font-size: 15px;
+    font-weight: 700;
+    flex: 1;
+  }
+
+  /* ---- CONTENT AREA ---- */
+  .content {
+    flex: 1;
+    padding: 22px 70px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  /* ---- TYPOGRAPHY ---- */
+  .slide-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--azul-oscuro);
+    text-align: center;
+    line-height: 1.25;
+  }
+  .slide-subtitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--naranja);
+    text-align: center;
+  }
+  .body-text {
+    font-size: 16px;
+    color: #2c3e50;
+    text-align: center;
+    line-height: 1.6;
+    max-width: 640px;
+  }
+  .small-text {
+    font-size: 13px;
+    color: #5a6a75;
+    text-align: center;
+  }
+
+  /* ---- FOOTER BAND ---- */
+  .footer-band {
+    background: var(--azul-claro);
+    border-top: 3px solid var(--amarillo);
+    padding: 8px 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .footer-band .school { font-size: 11px; font-weight: 700; color: var(--azul-oscuro); }
+  .footer-band .subject { font-size: 11px; color: #666; }
+
+  /* ---- CARDS GRID ---- */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 640px;
+  }
+  .card {
+    background: var(--azul-claro);
+    border-radius: 14px;
+    padding: 16px;
+    border-left: 5px solid var(--naranja);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .card-icon { font-size: 30px; flex-shrink: 0; }
+  .card-body h3 { font-size: 14px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 4px; }
+  .card-body p { font-size: 13px; color: #444; line-height: 1.45; }
+
+  /* ---- CONCEPT CARD (single) ---- */
+  .concept-card {
+    background: linear-gradient(135deg, var(--azul-oscuro) 0%, #2d6278 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 28px 36px;
+    max-width: 580px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(36,75,90,0.25);
+  }
+  .concept-card .big-icon { font-size: 60px; margin-bottom: 10px; }
+  .concept-card h2 { font-size: 26px; font-weight: 700; margin-bottom: 10px; color: var(--amarillo); }
+  .concept-card p { font-size: 16px; line-height: 1.6; }
+  .concept-card .example-box {
+    margin-top: 14px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-style: italic;
+    border-left: 4px solid var(--amarillo);
+    text-align: left;
+  }
+
+  /* ---- PORTADA ---- */
+  #slide-1 .content { background: linear-gradient(160deg, #f0f8ff 0%, #e8f4e8 100%); padding: 0; }
+  .portada-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 70px;
+    gap: 12px;
+    text-align: center;
+    flex: 1;
+  }
+  .portada-badge {
+    background: var(--amarillo);
+    color: var(--azul-oscuro);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 16px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .portada-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--azul-oscuro);
+    line-height: 1.2;
+  }
+  .portada-title span { color: var(--naranja); }
+  .portada-msg {
+    background: var(--naranja);
+    color: white;
+    border-radius: 30px;
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .portada-meta { font-size: 13px; color: #555; margin-top: 4px; }
+
+  /* ---- OBJECTIVES ---- */
+  .obj-list { list-style: none; max-width: 580px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .obj-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--azul-claro);
+    border-radius: 12px;
+    padding: 14px 18px;
+    border-left: 5px solid var(--amarillo);
+  }
+  .obj-num {
+    background: var(--azul-oscuro);
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .obj-text { font-size: 15px; color: #2c3e50; line-height: 1.45; }
+
+  /* ---- PRIOR KNOWLEDGE ---- */
+  .pk-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    max-width: 600px;
+    width: 100%;
+  }
+  .pk-card {
+    background: white;
+    border: 2px solid var(--naranja);
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .pk-card:hover { background: #fff5ed; }
+  .pk-card .pk-icon { font-size: 38px; margin-bottom: 8px; }
+  .pk-card p { font-size: 13px; color: #333; line-height: 1.4; }
+
+  /* ---- KEYWORDS ---- */
+  .kw-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 680px;
+    width: 100%;
+  }
+  .kw-card {
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .kw-card .kw-icon { font-size: 34px; }
+  .kw-card h3 { font-size: 13px; font-weight: 700; }
+  .kw-card p { font-size: 11px; line-height: 1.35; }
+  .kw-1 { background: #fff3e0; border: 2px solid var(--naranja); color: var(--azul-oscuro); }
+  .kw-2 { background: #fffde7; border: 2px solid var(--amarillo); color: var(--azul-oscuro); }
+  .kw-3 { background: #e8f5e9; border: 2px solid #4caf50; color: var(--azul-oscuro); }
+  .kw-4 { background: #e3f2fd; border: 2px solid #1e88e5; color: var(--azul-oscuro); }
+
+  /* ---- PEOPLES STRATEGY ---- */
+  .strategy-banner {
+    background: linear-gradient(135deg, #993921 0%, #c0572e 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 20px 28px;
+    max-width: 580px;
+    width: 100%;
+    text-align: center;
+  }
+  .strategy-banner h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .strategy-banner .strat-def { font-size: 15px; line-height: 1.55; margin-bottom: 12px; }
+  .strat-example {
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-style: italic;
+    border-left: 4px solid var(--amarillo);
+    text-align: left;
+  }
+
+  /* ---- EXPLORATION ---- */
+  .explore-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    max-width: 600px;
+    width: 100%;
+  }
+  .explore-card {
+    background: var(--azul-oscuro);
+    color: white;
+    border-radius: 14px;
+    padding: 18px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s;
+    border: 3px solid transparent;
+  }
+  .explore-card:hover { transform: translateY(-4px); border-color: var(--amarillo); }
+  .explore-card .e-icon { font-size: 36px; margin-bottom: 8px; }
+  .explore-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .explore-card p { font-size: 11px; color: #cde; display: none; line-height: 1.35; }
+  .explore-card.revealed p { display: block; }
+  .explore-card.revealed { background: #1a3a47; border-color: var(--naranja); }
+  .explore-hint { font-size: 13px; color: var(--naranja); font-weight: 600; }
+
+  /* ---- QUIZ / ACTIVITIES ---- */
+  .quiz-wrap { max-width: 600px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .question-text { font-size: 17px; font-weight: 700; color: var(--azul-oscuro); text-align: center; line-height: 1.45; }
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    background: var(--azul-claro);
+    border: 2px solid #cdd;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14px;
+    color: #2c3e50;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+    font-family: var(--font);
+  }
+  .opt-btn:hover:not(:disabled) { background: #e0f0fa; border-color: var(--azul-oscuro); }
+  .opt-btn.correct { background: #d4edda; border-color: var(--verde-ok); color: var(--verde-ok); font-weight: 700; }
+  .opt-btn.wrong { background: #f8d7da; border-color: var(--rojo-err); color: var(--rojo-err); }
+  .opt-btn:disabled { cursor: not-allowed; }
+  .feedback-box {
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: #d4edda; color: var(--verde-ok); border: 2px solid var(--verde-ok); }
+  .feedback-box.err { background: #f8d7da; color: var(--rojo-err); border: 2px solid var(--rojo-err); }
+  .retry-btn {
+    background: var(--naranja);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    align-self: center;
+    font-family: var(--font);
+    transition: background 0.2s;
+  }
+  .retry-btn:hover { background: var(--rojo); }
+
+  /* ---- DRAG CLASSIFY ---- */
+  .classify-wrap { max-width: 640px; width: 100%; }
+  .classify-items { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 14px; }
+  .classify-item {
+    background: var(--amarillo);
+    color: var(--azul-oscuro);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 8px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .classify-item:hover { border-color: var(--naranja); }
+  .classify-item.selected { background: var(--naranja); color: white; border-color: var(--rojo); }
+  .classify-item.used { opacity: 0.4; cursor: default; pointer-events: none; }
+  .classify-zones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .drop-zone {
+    border: 3px dashed #aac;
+    border-radius: 14px;
+    padding: 14px;
+    min-height: 80px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .drop-zone:hover { background: #eef4ff; }
+  .drop-zone.correct-zone { border-color: var(--verde-ok); background: #d4edda; }
+  .drop-zone.wrong-zone { border-color: var(--rojo-err); background: #f8d7da; }
+  .drop-zone h4 { font-size: 14px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 8px; }
+  .zone-placed { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .placed-tag {
+    background: var(--azul-oscuro);
+    color: white;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .classify-instruction { font-size: 14px; color: #444; text-align: center; margin-bottom: 10px; }
+
+  /* ---- METACOGNITION ---- */
+  .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 580px; width: 100%; }
+  .meta-card {
+    background: var(--azul-claro);
+    border-radius: 14px;
+    padding: 18px;
+    border-top: 4px solid var(--naranja);
+  }
+  .meta-card h3 { font-size: 14px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 10px; }
+  .meta-option {
+    display: block;
+    background: white;
+    border: 2px solid #cdd;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-bottom: 7px;
+    transition: all 0.15s;
+    font-family: var(--font);
+    text-align: left;
+    color: #2c3e50;
+    width: 100%;
+  }
+  .meta-option:hover { border-color: var(--naranja); background: #fff5ed; }
+  .meta-option.chosen { background: var(--naranja); color: white; border-color: var(--rojo); font-weight: 700; }
+
+  /* ---- CLOSING ---- */
+  .diploma-wrap {
+    background: linear-gradient(135deg, var(--azul-oscuro) 0%, #1a3a47 100%);
+    border-radius: 20px;
+    padding: 30px 40px;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    border: 4px solid var(--amarillo);
+    box-shadow: 0 0 40px rgba(247,190,0,0.25);
+  }
+  .diploma-wrap .star-icon { font-size: 58px; margin-bottom: 8px; }
+  .diploma-wrap h2 { font-size: 26px; font-weight: 700; color: var(--amarillo); margin-bottom: 10px; }
+  .diploma-wrap p { font-size: 15px; color: #cde; line-height: 1.6; margin-bottom: 14px; }
+  .diploma-seal {
+    display: inline-block;
+    background: var(--amarillo);
+    color: var(--azul-oscuro);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 24px;
+    border-radius: 30px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+  .learned-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .learned-tag {
+    background: rgba(255,255,255,0.1);
+    color: var(--amarillo);
+    border: 1px solid var(--amarillo);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ---- REVIEW QUIZ ---- */
+  .review-wrap { max-width: 600px; width: 100%; }
+  .review-question { margin-bottom: 16px; }
+  .review-question p { font-size: 15px; font-weight: 700; color: var(--azul-oscuro); margin-bottom: 8px; }
+  .review-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rev-opt {
+    background: var(--azul-claro);
+    border: 2px solid #cdd;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    color: #2c3e50;
+    transition: all 0.15s;
+    font-family: var(--font);
+  }
+  .rev-opt:hover:not(:disabled) { background: #e0f0fa; border-color: var(--azul-oscuro); }
+  .rev-opt.correct { background: #d4edda; border-color: var(--verde-ok); color: var(--verde-ok); font-weight: 700; }
+  .rev-opt.wrong { background: #f8d7da; border-color: var(--rojo-err); color: var(--rojo-err); }
+  .rev-fb { font-size: 12px; font-weight: 600; margin-top: 5px; display: none; }
+  .rev-fb.show { display: block; }
+  .rev-fb.ok { color: var(--verde-ok); }
+  .rev-fb.err { color: var(--rojo-err); }
+
+  /* ---- APPLICATION ---- */
+  .scenario-box {
+    background: var(--azul-claro);
+    border-radius: 14px;
+    padding: 18px 22px;
+    max-width: 580px;
+    width: 100%;
+    border-left: 5px solid var(--naranja);
+  }
+  .scenario-box h3 { font-size: 15px; font-weight: 700; color: var(--naranja); margin-bottom: 8px; }
+  .scenario-box p { font-size: 14px; color: #2c3e50; line-height: 1.55; }
+  .app-options { display: flex; flex-direction: column; gap: 9px; max-width: 580px; width: 100%; }
+  .app-opt {
+    background: white;
+    border: 2px solid #ccc;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    color: #2c3e50;
+    font-family: var(--font);
+    transition: all 0.15s;
+  }
+  .app-opt:hover:not(:disabled) { background: #fff5ed; border-color: var(--naranja); }
+  .app-opt.best { background: #d4edda; border-color: var(--verde-ok); color: var(--verde-ok); font-weight: 700; }
+  .app-opt.partial { background: #fff3cd; border-color: #f0ad4e; color: #856404; }
+  .app-opt.poor { background: #f8d7da; border-color: var(--rojo-err); color: var(--rojo-err); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    #book { border-radius: 0; max-height: 100vh; }
+    .header-band, .footer-band, .content { padding-left: 50px; padding-right: 50px; }
+    .kw-grid { grid-template-columns: repeat(2, 1fr); }
+    .cards-grid { grid-template-columns: 1fr; }
+    .meta-grid { grid-template-columns: 1fr; }
+    .classify-zones { grid-template-columns: 1fr; }
+    .portada-title { font-size: 24px; }
+    #nav-prev { left: 4px; }
+    #nav-next { right: 4px; }
+  }
+
+  /* Animation */
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide.active > * { animation: fadeSlide 0.35s ease both; }
+  .slide.active > *:nth-child(1) { animation-delay: 0s; }
+  .slide.active > *:nth-child(2) { animation-delay: 0.07s; }
+  .slide.active > *:nth-child(3) { animation-delay: 0.14s; }
+  .slide.active > *:nth-child(4) { animation-delay: 0.21s; }
+
+  /* SVG inline helpers */
+  .svg-scene { width: 140px; height: 100px; }
+  .svg-scene-sm { width: 100px; height: 72px; }
+
+  /* Progress bar */
+  #progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--naranja), var(--amarillo));
+    transition: width 0.4s ease;
+    z-index: 100;
+    border-radius: 0 4px 0 0;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="book">
+  <div id="progress-bar"></div>
+
+  <!-- =============== SLIDE 1: PORTADA =============== -->
+  <div class="slide active" id="slide-1">
+    <div class="header-band">
+      <span class="lesson-tag">Lección 19</span>
+      <h2>Ciencias Sociales · 1.° Básico</h2>
+    </div>
+    <div class="content" style="background:linear-gradient(160deg,#f0f8ff 0%,#fff8e8 100%);">
+      <div class="portada-wrap">
+        <!-- SVG: two kids talking -->
+        <svg class="svg-scene" viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- kid left -->
+          <circle cx="35" cy="28" r="14" fill="#f7be00"/>
+          <rect x="24" y="44" width="22" height="26" rx="6" fill="#db6015"/>
+          <rect x="18" y="48" width="9" height="4" rx="2" fill="#db6015"/>
+          <rect x="35" y="48" width="9" height="4" rx="2" fill="#db6015"/>
+          <rect x="27" y="70" width="8" height="14" rx="3" fill="#244b5a"/>
+          <rect x="37" y="70" width="8" height="14" rx="3" fill="#244b5a"/>
+          <!-- speech bubble left -->
+          <rect x="52" y="12" width="30" height="20" rx="6" fill="white" stroke="#db6015" stroke-width="2"/>
+          <polygon points="52,26 48,32 58,26" fill="white" stroke="#db6015" stroke-width="1.5"/>
+          <line x1="57" y1="20" x2="77" y2="20" stroke="#db6015" stroke-width="2" stroke-linecap="round"/>
+          <line x1="57" y1="25" x2="72" y2="25" stroke="#db6015" stroke-width="2" stroke-linecap="round"/>
+          <!-- kid right -->
+          <circle cx="105" cy="28" r="14" fill="#993921"/>
+          <rect x="94" y="44" width="22" height="26" rx="6" fill="#244b5a"/>
+          <rect x="88" y="48" width="9" height="4" rx="2" fill="#244b5a"/>
+          <rect x="105" y="48" width="9" height="4" rx="2" fill="#244b5a"/>
+          <rect x="97" y="70" width="8" height="14" rx="3" fill="#db6015"/>
+          <rect x="107" y="70" width="8" height="14" rx="3" fill="#db6015"/>
+          <!-- speech bubble right -->
+          <rect x="58" y="38" width="30" height="20" rx="6" fill="white" stroke="#244b5a" stroke-width="2"/>
+          <polygon points="88,46 93,52 83,46" fill="white" stroke="#244b5a" stroke-width="1.5"/>
+          <line x1="63" y1="46" x2="83" y2="46" stroke="#244b5a" stroke-width="2" stroke-linecap="round"/>
+          <line x1="63" y1="51" x2="78" y2="51" stroke="#244b5a" stroke-width="2" stroke-linecap="round"/>
+          <!-- ground -->
+          <rect x="5" y="84" width="130" height="6" rx="3" fill="#e8d5c0"/>
+        </svg>
+        <span class="portada-badge">Ciencias Sociales</span>
+        <div class="portada-title">Resolvamos<br><span>Conflictos Juntos</span></div>
+        <p class="body-text">Aprenderemos a usar el <strong>diálogo</strong>, la <strong>tolerancia</strong> y muchas más herramientas para llevarnos bien.</p>
+        <div class="portada-msg">¡Tú puedes ser un gran mediador!</div>
+        <p class="portada-meta">1.° Básico · Colegio Escolaris</p>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 2: OBJETIVOS =============== -->
+  <div class="slide" id="slide-2">
+    <div class="header-band">
+      <span class="lesson-tag">Objetivos</span>
+      <h2>¿Qué aprenderemos hoy?</h2>
+    </div>
+    <div class="content">
+      <div class="slide-title">Nuestras metas de hoy</div>
+      <ul class="obj-list">
+        <li class="obj-item">
+          <div class="obj-num">1</div>
+          <div class="obj-text">Conocer las estrategias para resolver conflictos: <strong>diálogo, argumentación, tolerancia y asertividad</strong>.</div>
+        </li>
+        <li class="obj-item">
+          <div class="obj-num">2</div>
+          <div class="obj-text">Aprender cómo los pueblos resuelven sus problemas usando la <strong>conciliación y la concertación</strong>.</div>
+        </li>
+        <li class="obj-item">
+          <div class="obj-num">3</div>
+          <div class="obj-text">Practicar estas estrategias en situaciones de nuestra vida diaria.</div>
+        </li>
+      </ul>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 3: ACTIVACIÓN =============== -->
+  <div class="slide" id="slide-3">
+    <div class="header-band">
+      <span class="lesson-tag">Reflexionemos</span>
+      <h2>Conocimientos previos</h2>
+    </div>
+    <div class="content">
+      <div class="slide-title">Antes de comenzar...</div>
+      <p class="body-text">Piensa y responde mentalmente estas preguntas:</p>
+      <div class="pk-grid">
+        <div class="pk-card">
+          <div class="pk-icon">🤔</div>
+          <p><strong>¿Alguna vez tuviste un problema con un amigo?</strong><br>¿Cómo lo resolvieron?</p>
+        </div>
+        <div class="pk-card">
+          <div class="pk-icon">💬</div>
+          <p><strong>¿Qué haces cuando alguien no está de acuerdo contigo?</strong></p>
+        </div>
+        <div class="pk-card">
+          <div class="pk-icon">🤝</div>
+          <p><strong>¿Qué significa llevarse bien con los demás?</strong></p>
+        </div>
+        <div class="pk-card">
+          <div class="pk-icon">❤️</div>
+          <p><strong>¿Cómo te sientes cuando resuelves un conflicto de manera pacífica?</strong></p>
+        </div>
+      </div>
+      <p class="small-text">Haz clic en cada tarjeta para reflexionar</p>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 4: PALABRAS CLAVE =============== -->
+  <div class="slide" id="slide-4">
+    <div class="header-band">
+      <span class="lesson-tag">Vocabulario</span>
+      <h2>Palabras clave</h2>
+    </div>
+    <div class="content">
+      <div class="slide-title">Estas son nuestras palabras importantes</div>
+      <div class="kw-grid">
+        <div class="kw-card kw-1">
+          <span class="kw-icon">💬</span>
+          <h3>Diálogo</h3>
+          <p>Hablar y escuchar con respeto para entendernos.</p>
+        </div>
+        <div class="kw-card kw-2">
+          <span class="kw-icon">💡</span>
+          <h3>Argumentación</h3>
+          <p>Dar buenas razones para explicar lo que pensamos.</p>
+        </div>
+        <div class="kw-card kw-3">
+          <span class="kw-icon">🌈</span>
+          <h3>Tolerancia</h3>
+          <p>Respetar y aceptar que los demás son diferentes.</p>
+        </div>
+        <div class="kw-card kw-4">
+          <span class="kw-icon">✋</span>
+          <h3>Asertividad</h3>
+          <p>Decir lo que sentimos con respeto y confianza.</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 5: DIÁLOGO =============== -->
+  <div class="slide" id="slide-5">
+    <div class="header-band">
+      <span class="lesson-tag">Estrategia 1</span>
+      <h2>El Diálogo</h2>
+    </div>
+    <div class="content">
+      <div class="concept-card">
+        <div class="big-icon">💬</div>
+        <h2>El Diálogo</h2>
+        <p>Es hablar y <strong>escuchar</strong> a los demás con calma y respeto.<br>Cuando dialogamos, todos pueden decir lo que piensan sin gritar ni pelear.</p>
+        <div class="example-box">
+          <strong>Ejemplo:</strong> Sofía y Pedro quieren el mismo juguete. En vez de pelearse, se sientan, hablan y deciden turnarse. ¡Problema resuelto con diálogo!
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;max-width:560px;width:100%;">
+        <div style="background:#fff3e0;border-radius:12px;padding:12px 16px;flex:1;border-left:4px solid var(--naranja);">
+          <p style="font-size:13px;color:#333;font-weight:600;">Para un buen diálogo:</p>
+          <ul style="font-size:13px;color:#444;padding-left:16px;line-height:1.7;">
+            <li>Escuchar sin interrumpir</li>
+            <li>Hablar con calma</li>
+            <li>Respetar el turno de hablar</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 6: ARGUMENTACIÓN =============== -->
+  <div class="slide" id="slide-6">
+    <div class="header-band">
+      <span class="lesson-tag">Estrategia 2</span>
+      <h2>La Argumentación</h2>
+    </div>
+    <div class="content">
+      <div class="concept-card" style="background:linear-gradient(135deg,#7b3a0f 0%,#b85a20 100%);">
+        <div class="big-icon">💡</div>
+        <h2>La Argumentación</h2>
+        <p>Es dar <strong>buenas razones</strong> para explicar por qué pensamos algo.<br>No basta con decir "porque sí", ¡hay que explicar con argumentos!</p>
+        <div class="example-box">
+          <strong>Ejemplo:</strong> Luis quiere jugar fútbol porque dice: "Es bueno para la salud y podemos hacer equipos." Eso es un argumento. Da razones para convencer.
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;max-width:560px;width:100%;">
+        <div style="background:#fffde7;border-radius:12px;padding:10px 14px;flex:1;border-left:4px solid var(--amarillo);font-size:13px;color:#333;">
+          <strong>Un argumento tiene:</strong><br>1. Una idea principal<br>2. Una razon que la apoya<br>3. Respeto por el otro
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 7: TOLERANCIA =============== -->
+  <div class="slide" id="slide-7">
+    <div class="header-band">
+      <span class="lesson-tag">Estrategia 3</span>
+      <h2>La Tolerancia</h2>
+    </div>
+    <div class="content">
+      <div class="concept-card" style="background:linear-gradient(135deg,#1a6e3a 0%,#28a05a 100%);">
+        <div class="big-icon">🌈</div>
+        <h2>La Tolerancia</h2>
+        <p>Es <strong>respetar y aceptar</strong> que cada persona es diferente.<br>Todos tenemos ideas, costumbres y formas de ser distintas. ¡Eso nos hace especiales!</p>
+        <div class="example-box">
+          <strong>Ejemplo:</strong> Ana come diferente a Carlos por su cultura. Carlos respeta eso y no se burla. Esa actitud es tolerancia.
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;max-width:560px;width:100%;">
+        <div style="background:#e8f5e9;border-radius:12px;padding:10px 14px;flex:1;border-left:4px solid #4caf50;font-size:13px;color:#1a5c2e;">
+          <strong>La tolerancia nos dice:</strong> "Aunque somos diferentes, todos merecemos respeto."
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 8: ASERTIVIDAD =============== -->
+  <div class="slide" id="slide-8">
+    <div class="header-band">
+      <span class="lesson-tag">Estrategia 4</span>
+      <h2>La Asertividad</h2>
+    </div>
+    <div class="content">
+      <div class="concept-card" style="background:linear-gradient(135deg,#1a3a8f 0%,#2a5cc0 100%);">
+        <div class="big-icon">✋</div>
+        <h2>La Asertividad</h2>
+        <p>Es decir lo que <strong>sentimos y pensamos</strong> de manera clara, firme y respetuosa.<br>Ni tan tímido que no dices nada, ni tan agresivo que lastimas. ¡Justo en el medio!</p>
+        <div class="example-box">
+          <strong>Ejemplo:</strong> Miguel le dice a Juan: "No me gusta cuando tomas mis cosas sin pedir permiso, por favor pídelas primero." Eso es asertivo: claro y respetuoso.
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;max-width:560px;width:100%;">
+        <div style="background:#e3f2fd;border-radius:10px;padding:10px 14px;font-size:12px;color:#1a3a8f;flex:1;border-left:4px solid #1e88e5;">
+          <strong>Pasivo:</strong> no dices nada
+        </div>
+        <div style="background:#e3ffe3;border-radius:10px;padding:10px 14px;font-size:12px;color:#1a5c2e;flex:1;border-left:4px solid #4caf50;text-align:center;font-weight:700;">
+          <strong>Asertivo:</strong> dices con respeto ✓
+        </div>
+        <div style="background:#f8d7da;border-radius:10px;padding:10px 14px;font-size:12px;color:#7a1a1a;flex:1;border-left:4px solid #c0392b;">
+          <strong>Agresivo:</strong> lastimas al otro
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 9: CONCILIACIÓN =============== -->
+  <div class="slide" id="slide-9">
+    <div class="header-band">
+      <span class="lesson-tag">Estrategias de los Pueblos</span>
+      <h2>Conciliación</h2>
+    </div>
+    <div class="content">
+      <!-- SVG: community circle -->
+      <svg viewBox="0 0 200 90" width="200" height="90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- People in circle -->
+        <circle cx="100" cy="50" r="30" fill="none" stroke="#f7be00" stroke-width="2" stroke-dasharray="6,4"/>
+        <!-- person 1 -->
+        <circle cx="100" cy="22" r="8" fill="#db6015"/>
+        <rect x="95" y="31" width="10" height="14" rx="3" fill="#db6015"/>
+        <!-- person 2 -->
+        <circle cx="126" cy="66" r="8" fill="#244b5a"/>
+        <rect x="121" y="75" width="10" height="14" rx="3" fill="#244b5a"/>
+        <!-- person 3 -->
+        <circle cx="74" cy="66" r="8" fill="#993921"/>
+        <rect x="69" y="75" width="10" height="14" rx="3" fill="#993921"/>
+        <!-- hands meeting center -->
+        <circle cx="100" cy="52" r="8" fill="#f7be00"/>
+        <text x="100" y="56" text-anchor="middle" font-size="9" fill="#244b5a" font-weight="bold">PAZ</text>
+      </svg>
+      <div class="strategy-banner">
+        <h2>La Conciliación</h2>
+        <p class="strat-def">Es cuando dos o más personas con un conflicto se reúnen con la ayuda de otra persona neutral (el <strong>conciliador</strong>) para encontrar una solución que beneficie a todos.</p>
+        <div class="strat-example">
+          <strong>Ejemplo cotidiano:</strong> En la escuela, los estudiantes de dos grupos pelean por el uso de la cancha. La maestra (conciliadora) los reúne y ayuda a crear un horario justo para que todos puedan jugar.
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 10: CONCERTACIÓN =============== -->
+  <div class="slide" id="slide-10">
+    <div class="header-band">
+      <span class="lesson-tag">Estrategias de los Pueblos</span>
+      <h2>Concertación</h2>
+    </div>
+    <div class="content">
+      <svg viewBox="0 0 200 80" width="200" height="80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Table -->
+        <rect x="50" y="40" width="100" height="12" rx="4" fill="#c8a060"/>
+        <rect x="57" y="52" width="6" height="18" rx="2" fill="#a07040"/>
+        <rect x="137" y="52" width="6" height="18" rx="2" fill="#a07040"/>
+        <!-- Person left -->
+        <circle cx="35" cy="25" r="10" fill="#db6015"/>
+        <rect x="28" y="36" width="14" height="18" rx="4" fill="#db6015"/>
+        <!-- Person right -->
+        <circle cx="165" cy="25" r="10" fill="#244b5a"/>
+        <rect x="158" y="36" width="14" height="18" rx="4" fill="#244b5a"/>
+        <!-- Document on table -->
+        <rect x="88" y="30" width="24" height="18" rx="3" fill="white" stroke="#993921" stroke-width="2"/>
+        <line x1="92" y1="36" x2="108" y2="36" stroke="#993921" stroke-width="1.5"/>
+        <line x1="92" y1="40" x2="105" y2="40" stroke="#993921" stroke-width="1.5"/>
+        <line x1="92" y1="44" x2="108" y2="44" stroke="#993921" stroke-width="1.5"/>
+        <!-- Handshake arrow -->
+        <path d="M 50 38 Q 100 20 150 38" fill="none" stroke="#f7be00" stroke-width="2.5" stroke-dasharray="5,3"/>
+      </svg>
+      <div class="strategy-banner" style="background:linear-gradient(135deg,#244b5a 0%,#2d6278 100%);">
+        <h2>La Concertación</h2>
+        <p class="strat-def">Es cuando varios grupos o personas trabajan juntos para tomar <strong>decisiones en común</strong>. Cada uno da su opinión y llegan a un acuerdo que todos respetan.</p>
+        <div class="strat-example">
+          <strong>Ejemplo cotidiano:</strong> Las familias del barrio se reúnen para decidir qué color pintar el parque. Cada familia vota y eligen juntos. Eso es concertación: ¡todos participan en la decision!
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 11: EXPLORACIÓN VISUAL =============== -->
+  <div class="slide" id="slide-11">
+    <div class="header-band">
+      <span class="lesson-tag">Exploración</span>
+      <h2>Descubre cada estrategia</h2>
+    </div>
+    <div class="content">
+      <p class="explore-hint">Haz clic en cada tarjeta para explorar</p>
+      <div class="explore-grid">
+        <div class="explore-card" onclick="this.classList.toggle('revealed')">
+          <div class="e-icon">💬</div>
+          <h3>Diálogo</h3>
+          <p>Escuchar + hablar con calma = solución pacifica</p>
+        </div>
+        <div class="explore-card" onclick="this.classList.toggle('revealed')">
+          <div class="e-icon">💡</div>
+          <h3>Argumentación</h3>
+          <p>Dar buenas razones ayuda a convencer con respeto</p>
+        </div>
+        <div class="explore-card" onclick="this.classList.toggle('revealed')">
+          <div class="e-icon">🌈</div>
+          <h3>Tolerancia</h3>
+          <p>Aceptar las diferencias hace comunidades más fuertes</p>
+        </div>
+        <div class="explore-card" onclick="this.classList.toggle('revealed')">
+          <div class="e-icon">✋</div>
+          <h3>Asertividad</h3>
+          <p>Ser firme y amable al mismo tiempo es lo ideal</p>
+        </div>
+        <div class="explore-card" onclick="this.classList.toggle('revealed')">
+          <div class="e-icon">🤝</div>
+          <h3>Conciliación</h3>
+          <p>Un mediador ayuda a que todos lleguen a la paz</p>
+        </div>
+        <div class="explore-card" onclick="this.classList.toggle('revealed')">
+          <div class="e-icon">📋</div>
+          <h3>Concertación</h3>
+          <p>Todos opinan y deciden juntos de forma organizada</p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 12: ACTIVIDAD 1 =============== -->
+  <div class="slide" id="slide-12">
+    <div class="header-band">
+      <span class="lesson-tag">Actividad 1</span>
+      <h2>Comprensión - Selección Multiple</h2>
+    </div>
+    <div class="content">
+      <div class="quiz-wrap" id="act1-wrap">
+        <p class="question-text" id="act1-q">¿Qué estrategia usamos cuando damos buenas razones para explicar nuestras ideas?</p>
+        <div class="options-list" id="act1-opts">
+          <button class="opt-btn" onclick="checkAct1(this, false)">Tolerancia</button>
+          <button class="opt-btn" onclick="checkAct1(this, true)">Argumentación</button>
+          <button class="opt-btn" onclick="checkAct1(this, false)">Conciliación</button>
+          <button class="opt-btn" onclick="checkAct1(this, false)">Asertividad</button>
+        </div>
+        <div class="feedback-box" id="act1-fb"></div>
+        <button class="retry-btn" id="act1-retry" style="display:none" onclick="resetAct1()">Intentar de nuevo</button>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 13: ACTIVIDAD 2 =============== -->
+  <div class="slide" id="slide-13">
+    <div class="header-band">
+      <span class="lesson-tag">Actividad 2</span>
+      <h2>Clasifica las estrategias</h2>
+    </div>
+    <div class="content" style="padding-top:14px;padding-bottom:14px;">
+      <div class="classify-wrap" id="act2-wrap">
+        <p class="classify-instruction">Selecciona una estrategia y luego haz clic en la categoria correcta</p>
+        <div class="classify-items" id="act2-items">
+          <span class="classify-item" onclick="selectItem(this,'Diálogo')">Diálogo</span>
+          <span class="classify-item" onclick="selectItem(this,'Conciliación')">Conciliación</span>
+          <span class="classify-item" onclick="selectItem(this,'Asertividad')">Asertividad</span>
+          <span class="classify-item" onclick="selectItem(this,'Concertación')">Concertación</span>
+          <span class="classify-item" onclick="selectItem(this,'Tolerancia')">Tolerancia</span>
+          <span class="classify-item" onclick="selectItem(this,'Argumentación')">Argumentación</span>
+        </div>
+        <div class="classify-zones">
+          <div class="drop-zone" id="zone-personal" onclick="dropItem('personal')">
+            <h4>Estrategias Personales</h4>
+            <div class="zone-placed" id="placed-personal"></div>
+          </div>
+          <div class="drop-zone" id="zone-pueblos" onclick="dropItem('pueblos')">
+            <h4>Estrategias de los Pueblos</h4>
+            <div class="zone-placed" id="placed-pueblos"></div>
+          </div>
+        </div>
+        <div class="feedback-box" id="act2-fb"></div>
+        <button class="retry-btn" id="act2-retry" style="display:none" onclick="resetAct2()">Intentar de nuevo</button>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 14: APLICACIÓN PRÁCTICA =============== -->
+  <div class="slide" id="slide-14">
+    <div class="header-band">
+      <span class="lesson-tag">Aplicación Práctica</span>
+      <h2>¿Qué harías tú?</h2>
+    </div>
+    <div class="content">
+      <div class="scenario-box">
+        <h3>Situación:</h3>
+        <p>Maria y Roberto quieren el mismo libro de la biblioteca. Los dos lo necesitan para hacer su tarea. Solo hay un libro disponible. ¿Qué deberian hacer?</p>
+      </div>
+      <div class="app-options" id="app-opts">
+        <button class="app-opt" onclick="checkApp(this,'poor')" disabled-val="peor">
+          Roberto toma el libro sin decir nada y se va corriendo.
+        </button>
+        <button class="app-opt" onclick="checkApp(this,'best')" disabled-val="mejor">
+          Maria y Roberto hablan, deciden turnarse y cada uno lo usa por un rato.
+        </button>
+        <button class="app-opt" onclick="checkApp(this,'partial')" disabled-val="parcial">
+          Cada uno le pide a la maestra que lo decida por ellos sin hablar entre si.
+        </button>
+        <button class="app-opt" onclick="checkApp(this,'poor')" disabled-val="peor2">
+          Maria llora y se enoja sin explicarle nada a Roberto.
+        </button>
+      </div>
+      <div class="feedback-box" id="app-fb"></div>
+      <button class="retry-btn" id="app-retry" style="display:none" onclick="resetApp()">Intentar de nuevo</button>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 15: REPASO FINAL =============== -->
+  <div class="slide" id="slide-15">
+    <div class="header-band">
+      <span class="lesson-tag">Repaso Final</span>
+      <h2>4 preguntas rapidas</h2>
+    </div>
+    <div class="content" style="padding-top:14px;padding-bottom:14px;justify-content:flex-start;">
+      <div class="review-wrap">
+        <!-- Q1 -->
+        <div class="review-question">
+          <p>1. ¿Qué es el diálogo?</p>
+          <div class="review-opts">
+            <button class="rev-opt" onclick="checkRev(this,1,false)">Pelear hasta ganar</button>
+            <button class="rev-opt" onclick="checkRev(this,1,true)">Hablar y escuchar con respeto</button>
+            <button class="rev-opt" onclick="checkRev(this,1,false)">Ignorar al otro</button>
+          </div>
+          <div class="rev-fb" id="rfb-1"></div>
+        </div>
+        <!-- Q2 -->
+        <div class="review-question">
+          <p>2. ¿Qué hace una persona asertiva?</p>
+          <div class="review-opts">
+            <button class="rev-opt" onclick="checkRev(this,2,false)">Grita para que la escuchen</button>
+            <button class="rev-opt" onclick="checkRev(this,2,false)">No dice nada por miedo</button>
+            <button class="rev-opt" onclick="checkRev(this,2,true)">Dice lo que siente con respeto y firmeza</button>
+          </div>
+          <div class="rev-fb" id="rfb-2"></div>
+        </div>
+        <!-- Q3 -->
+        <div class="review-question">
+          <p>3. ¿En qué estrategia de los Pueblos alguien ayuda a resolver el conflicto?</p>
+          <div class="review-opts">
+            <button class="rev-opt" onclick="checkRev(this,3,true)">Conciliación</button>
+            <button class="rev-opt" onclick="checkRev(this,3,false)">Tolerancia</button>
+            <button class="rev-opt" onclick="checkRev(this,3,false)">Argumentación</button>
+          </div>
+          <div class="rev-fb" id="rfb-3"></div>
+        </div>
+        <!-- Q4 -->
+        <div class="review-question">
+          <p>4. La tolerancia significa...</p>
+          <div class="review-opts">
+            <button class="rev-opt" onclick="checkRev(this,4,false)">Que todos deben ser iguales</button>
+            <button class="rev-opt" onclick="checkRev(this,4,true)">Respetar y aceptar las diferencias</button>
+            <button class="rev-opt" onclick="checkRev(this,4,false)">Hacer siempre lo que diga el otro</button>
+          </div>
+          <div class="rev-fb" id="rfb-4"></div>
+        </div>
+        <div class="feedback-box" id="rev-total-fb"></div>
+        <button class="retry-btn" id="rev-retry" style="display:none" onclick="resetReview()">Reiniciar repaso</button>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 16: METACOGNICIÓN =============== -->
+  <div class="slide" id="slide-16">
+    <div class="header-band">
+      <span class="lesson-tag">Reflexión</span>
+      <h2>¿Qué aprendi hoy?</h2>
+    </div>
+    <div class="content">
+      <div class="slide-title">Mi reflexión de hoy</div>
+      <div class="meta-grid">
+        <div class="meta-card">
+          <h3>¿Qué fue lo que mas aprendi hoy?</h3>
+          <button class="meta-option" onclick="toggleMeta(this)">Que el diálogo resuelve conflictos</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Que la tolerancia es respetar diferencias</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Que hay estrategias de los Pueblos</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Que puedo ser asertivo/a</button>
+        </div>
+        <div class="meta-card">
+          <h3>¿Cómo me siento después de esta lección?</h3>
+          <button class="meta-option" onclick="toggleMeta(this)">Muy bien, aprendi mucho</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Bien, entendi la mayoria</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Tengo algunas dudas todavía</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Quiero repasar más</button>
+        </div>
+        <div class="meta-card">
+          <h3>¿Qué usare en mi vida diaria?</h3>
+          <button class="meta-option" onclick="toggleMeta(this)">Hablar en vez de pelear</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Dar buenas razones</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Respetar las diferencias</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Decir lo que siento con respeto</button>
+        </div>
+        <div class="meta-card">
+          <h3>¿Qué fue lo mas dificil?</h3>
+          <button class="meta-option" onclick="toggleMeta(this)">Entender la argumentación</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Diferenciar conciliación y concertación</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Nada, todo estuvo claro</button>
+          <button class="meta-option" onclick="toggleMeta(this)">Aplicarlo en situaciones reales</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+  <!-- =============== SLIDE 17: CIERRE =============== -->
+  <div class="slide" id="slide-17">
+    <div class="header-band" style="background:linear-gradient(135deg,var(--naranja) 0%,#c04d10 100%);">
+      <span class="lesson-tag" style="background:var(--azul-oscuro);color:white;">Leccion 19</span>
+      <h2>¡Felicitaciones!</h2>
+    </div>
+    <div class="content" style="background:linear-gradient(160deg,#fff8e8 0%,#f0f8ff 100%);">
+      <div class="diploma-wrap">
+        <!-- SVG star diploma -->
+        <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="40" cy="40" r="38" fill="#f7be00" stroke="#db6015" stroke-width="3"/>
+          <!-- star -->
+          <polygon points="40,10 47,30 68,30 52,44 58,65 40,52 22,65 28,44 12,30 33,30" fill="#db6015"/>
+          <circle cx="40" cy="40" r="12" fill="#fff" opacity="0.85"/>
+          <text x="40" y="45" text-anchor="middle" font-size="11" font-weight="bold" fill="#244b5a">LOGRO</text>
+        </svg>
+        <h2>¡Lo lograste!</h2>
+        <p>Completaste la Lección 19 de Ciencias Sociales. Ahora conoces las <strong>estrategias para resolver conflictos</strong> de forma pacífica y respetuosa.</p>
+        <div class="learned-list">
+          <span class="learned-tag">Diálogo</span>
+          <span class="learned-tag">Argumentación</span>
+          <span class="learned-tag">Tolerancia</span>
+          <span class="learned-tag">Asertividad</span>
+          <span class="learned-tag">Conciliación</span>
+          <span class="learned-tag">Concertación</span>
+        </div>
+        <div class="diploma-seal" style="margin-top:14px;">Colegio Escolaris · 1.° Básico · 2024</div>
+      </div>
+    </div>
+    <div class="footer-band">
+      <span class="school">Colegio Escolaris</span>
+      <span class="subject">Ciencias Sociales · 1.° Básico</span>
+    </div>
+  </div>
+
+</div><!-- end #book -->
+
+<!-- NAV ARROWS (outside book, fixed in viewport) -->
+<button class="nav-arrow hidden" id="nav-prev" onclick="navigate(-1)" aria-label="Diapositiva anterior">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+</button>
+<button class="nav-arrow" id="nav-next" onclick="navigate(1)" aria-label="Diapositiva siguiente">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+</button>
+
+<!-- SLIDE COUNTER -->
+<div id="slide-counter">1 / 17</div>
+
+<script>
+  var current = 1;
+  var total = 17;
+
+  function showSlide(n) {
+    var prev = document.getElementById('slide-' + current);
+    if (prev) prev.classList.remove('active');
+    current = n;
+    var next = document.getElementById('slide-' + current);
+    if (next) next.classList.add('active');
+    // Scroll to top of slide
+    if (next) next.scrollTop = 0;
+    updateNav();
+  }
+
+  function navigate(dir) {
+    var target = current + dir;
+    if (target < 1) target = 1;
+    if (target > total) target = total;
+    showSlide(target);
+  }
+
+  function updateNav() {
+    var prevBtn = document.getElementById('nav-prev');
+    var nextBtn = document.getElementById('nav-next');
+    var counter = document.getElementById('slide-counter');
+    var bar = document.getElementById('progress-bar');
+
+    if (current <= 1) {
+      prevBtn.classList.add('hidden');
+    } else {
+      prevBtn.classList.remove('hidden');
+    }
+    if (current >= total) {
+      nextBtn.classList.add('hidden');
+    } else {
+      nextBtn.classList.remove('hidden');
+    }
+    counter.textContent = current + ' / ' + total;
+    bar.style.width = ((current / total) * 100) + '%';
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') navigate(-1);
+  });
+
+  // ---- ACTIVITY 1 ----
+  function checkAct1(btn, correct) {
+    var opts = document.querySelectorAll('#act1-opts .opt-btn');
+    opts.forEach(function(b) { b.disabled = true; });
+    var fb = document.getElementById('act1-fb');
+    var retry = document.getElementById('act1-retry');
+    if (correct) {
+      btn.classList.add('correct');
+      fb.className = 'feedback-box ok show';
+      fb.textContent = '¡Excelente! La argumentación es cuando damos buenas razones para explicar nuestras ideas. ¡Muy bien!';
+      retry.style.display = 'none';
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback-box err show';
+      fb.textContent = 'Hmm, no es esa. Recuerda: la argumentación es cuando damos buenas razones y explicaciones. ¡Intenta de nuevo!';
+      retry.style.display = 'inline-block';
+    }
+  }
+  function resetAct1() {
+    var opts = document.querySelectorAll('#act1-opts .opt-btn');
+    opts.forEach(function(b) { b.disabled = false; b.className = 'opt-btn'; });
+    var fb = document.getElementById('act1-fb');
+    fb.className = 'feedback-box';
+    fb.textContent = '';
+    document.getElementById('act1-retry').style.display = 'none';
+  }
+
+  // ---- ACTIVITY 2 ----
+  var selectedItem = null;
+  var personalAnswers = ['Diálogo','Argumentación','Tolerancia','Asertividad'];
+  var pueblosAnswers = ['Conciliación','Concertación'];
+  var placedItems = { personal: [], pueblos: [] };
+
+  function selectItem(el, name) {
+    if (el.classList.contains('used')) return;
+    var items = document.querySelectorAll('.classify-item');
+    items.forEach(function(i) { i.classList.remove('selected'); });
+    el.classList.add('selected');
+    selectedItem = name;
+  }
+
+  function dropItem(zone) {
+    if (!selectedItem) {
+      var fb = document.getElementById('act2-fb');
+      fb.className = 'feedback-box err show';
+      fb.textContent = 'Primero selecciona una estrategia de arriba.';
+      return;
+    }
+    var correct = (zone === 'personal' && personalAnswers.indexOf(selectedItem) !== -1) ||
+                  (zone === 'pueblos' && pueblosAnswers.indexOf(selectedItem) !== -1);
+    var fb = document.getElementById('act2-fb');
+    var retry = document.getElementById('act2-retry');
+
+    if (correct) {
+      placedItems[zone].push(selectedItem);
+      var placed = document.getElementById('placed-' + zone);
+      var tag = document.createElement('span');
+      tag.className = 'placed-tag';
+      tag.textContent = selectedItem;
+      placed.appendChild(tag);
+      // mark item as used
+      var items = document.querySelectorAll('.classify-item');
+      items.forEach(function(i) {
+        if (i.textContent.trim() === selectedItem) { i.classList.remove('selected'); i.classList.add('used'); }
+      });
+      selectedItem = null;
+      var totalPlaced = placedItems.personal.length + placedItems.pueblos.length;
+      if (totalPlaced === 6) {
+        fb.className = 'feedback-box ok show';
+        fb.textContent = '¡Increible! Clasificaste todas las estrategias correctamente. ¡Eres un/a campeon/a!';
+      } else {
+        fb.className = 'feedback-box ok show';
+        fb.textContent = '¡Correcto! Sigue colocando las demas estrategias.';
+      }
+      retry.style.display = 'none';
+    } else {
+      var items2 = document.querySelectorAll('.classify-item');
+      items2.forEach(function(i) { if (i.textContent.trim() === selectedItem) i.classList.remove('selected'); });
+      selectedItem = null;
+      if (zone === 'pueblos') {
+        fb.className = 'feedback-box err show';
+        fb.textContent = '"' + selectedItem + '" no va aqui. Las estrategias de los Pueblos son Conciliación y Concertación. ¡Intenta de nuevo!';
+      } else {
+        fb.className = 'feedback-box err show';
+        fb.textContent = 'Recuerda: las estrategias personales son Diálogo, Argumentación, Tolerancia y Asertividad. ¡Inténtalo de nuevo!';
+      }
+      retry.style.display = 'inline-block';
+    }
+  }
+
+  function resetAct2() {
+    placedItems = { personal: [], pueblos: [] };
+    selectedItem = null;
+    document.getElementById('placed-personal').innerHTML = '';
+    document.getElementById('placed-pueblos').innerHTML = '';
+    var items = document.querySelectorAll('.classify-item');
+    items.forEach(function(i) { i.classList.remove('used','selected'); });
+    var fb = document.getElementById('act2-fb');
+    fb.className = 'feedback-box';
+    fb.textContent = '';
+    document.getElementById('act2-retry').style.display = 'none';
+  }
+
+  // ---- APPLICATION ----
+  function checkApp(btn, type) {
+    var opts = document.querySelectorAll('#app-opts .app-opt');
+    opts.forEach(function(b) { b.disabled = true; });
+    var fb = document.getElementById('app-fb');
+    var retry = document.getElementById('app-retry');
+    if (type === 'best') {
+      btn.classList.add('best');
+      fb.className = 'feedback-box ok show';
+      fb.textContent = '¡Perfecto! Hablar y turnarse es un excelente uso del diálogo y la concertación. ¡Esa es la mejor solución!';
+      retry.style.display = 'none';
+    } else if (type === 'partial') {
+      btn.classList.add('partial');
+      fb.className = 'feedback-box show';
+      fb.style.background = '#fff3cd';
+      fb.style.color = '#856404';
+      fb.style.border = '2px solid #f0ad4e';
+      fb.textContent = 'Pedir ayuda a la maestra puede funcionar, pero mejor es que ellos mismos practiquen el diálogo y el acuerdo. ¡Inténtalo de nuevo!';
+      retry.style.display = 'inline-block';
+    } else {
+      btn.classList.add('poor');
+      fb.className = 'feedback-box err show';
+      fb.textContent = 'Esa no es la mejor opción. Recuerda que el diálogo y el acuerdo son la clave para resolver conflictos. ¡Puedes hacerlo mejor!';
+      retry.style.display = 'inline-block';
+    }
+  }
+  function resetApp() {
+    var opts = document.querySelectorAll('#app-opts .app-opt');
+    opts.forEach(function(b) { b.disabled = false; b.className = 'app-opt'; });
+    var fb = document.getElementById('app-fb');
+    fb.className = 'feedback-box';
+    fb.textContent = '';
+    fb.style.cssText = '';
+    document.getElementById('app-retry').style.display = 'none';
+  }
+
+  // ---- REVIEW ----
+  var revAnswered = [false, false, false, false];
+  var revCorrect = [false, false, false, false];
+  function checkRev(btn, q, correct) {
+    if (revAnswered[q-1]) return;
+    revAnswered[q-1] = true;
+    revCorrect[q-1] = correct;
+    var row = btn.parentElement;
+    var btns = row.querySelectorAll('.rev-opt');
+    btns.forEach(function(b) { b.disabled = true; });
+    var fb = document.getElementById('rfb-' + q);
+    if (correct) {
+      btn.classList.add('correct');
+      fb.className = 'rev-fb ok show';
+      fb.textContent = '¡Correcto! Muy bien.';
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'rev-fb err show';
+      var hints = {
+        1: 'El diálogo es hablar y escuchar con respeto.',
+        2: 'La asertividad es decir lo que sientes con respeto y firmeza.',
+        3: 'La conciliación tiene un mediador que ayuda a resolver el conflicto.',
+        4: 'La tolerancia es respetar y aceptar que todos somos diferentes.'
+      };
+      fb.textContent = 'No es esa. Pista: ' + hints[q];
+    }
+    // Check all answered
+    var allDone = revAnswered.every(function(a) { return a; });
+    if (allDone) {
+      var score = revCorrect.filter(Boolean).length;
+      var totalFb = document.getElementById('rev-total-fb');
+      var retry = document.getElementById('rev-retry');
+      if (score === 4) {
+        totalFb.className = 'feedback-box ok show';
+        totalFb.textContent = '¡Perfecto! 4 de 4 correctas. ¡Eres un/a experto/a en resolución de conflictos!';
+      } else if (score >= 2) {
+        totalFb.className = 'feedback-box show';
+        totalFb.style.background = '#fff3cd';
+        totalFb.style.color = '#856404';
+        totalFb.style.border = '2px solid #f0ad4e';
+        totalFb.style.display = 'block';
+        totalFb.textContent = '¡Bien! ' + score + ' de 4 correctas. Un poco más de repaso y lo dominaras completamente.';
+        retry.style.display = 'inline-block';
+      } else {
+        totalFb.className = 'feedback-box err show';
+        totalFb.textContent = score + ' de 4 correctas. No te preocupes, repasa las diapositivas y vuelve a intentarlo. ¡Sí puedes!';
+        retry.style.display = 'inline-block';
+      }
+    }
+  }
+  function resetReview() {
+    revAnswered = [false,false,false,false];
+    revCorrect = [false,false,false,false];
+    for (var i = 1; i <= 4; i++) {
+      var fb = document.getElementById('rfb-' + i);
+      fb.className = 'rev-fb';
+      fb.textContent = '';
+      var row = fb.previousElementSibling;
+      if (row) {
+        var btns = row.querySelectorAll('.rev-opt');
+        btns.forEach(function(b) { b.disabled = false; b.className = 'rev-opt'; });
+      }
+    }
+    var totalFb = document.getElementById('rev-total-fb');
+    totalFb.className = 'feedback-box';
+    totalFb.textContent = '';
+    totalFb.style.cssText = '';
+    document.getElementById('rev-retry').style.display = 'none';
+  }
+
+  // ---- METACOGNITION ----
+  function toggleMeta(btn) {
+    // Only allow one selection per meta-card
+    var card = btn.parentElement;
+    var btns = card.querySelectorAll('.meta-option');
+    btns.forEach(function(b) { b.classList.remove('chosen'); });
+    btn.classList.add('chosen');
+  }
+
+  // Init
+  updateNav();
+</script>
+</body>
+</html>
